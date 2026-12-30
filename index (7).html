@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Warehouse Stock & Item Image — NANDY</title>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+<script
+  src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"
+  onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2';">
+</script>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#142746">
+<style>
+:root{--bg:#f3f6fb;--card:#fff;--ink:#18243a;--muted:#6c7890;--line:#e3e9f2;--blue:#2864dc;--navy:#142746;--green:#0b9870;--orange:#d88720;--red:#c84d4d;--shadow:0 9px 28px #1b315012}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Segoe UI",Arial,sans-serif}
+.login-gate{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:linear-gradient(135deg,#12233f 0%,#24549a 100%)}
+.login-card{width:min(420px,100%);background:#fff;border-radius:18px;padding:28px;box-shadow:0 24px 60px #06112445}
+.login-brand{font-size:20px;font-weight:800;color:var(--navy);margin:0 0 4px}
+.login-sub{color:var(--muted);font-size:13px;margin:0 0 20px}
+.login-field{margin-bottom:14px}
+.login-btn{width:100%;padding:12px 16px;font-size:13px;margin-top:4px}
+.hidden{display:none!important}
+header{background:linear-gradient(115deg,#12233f,#24549a);color:white;padding:24px max(20px,calc((100% - 1480px)/2))}
+.head{max-width:1480px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.brand{font-size:23px;font-weight:800}.sub{color:#c9d8f0;margin-top:3px}.head-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.tag{border:1px solid #ffffff55;padding:7px 12px;border-radius:30px;font-size:12px}
+main{max-width:1480px;margin:22px auto;padding:0 20px 40px}.panel,.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+.toolbar{padding:17px;margin-bottom:16px}.toolbargrid{display:grid;grid-template-columns:minmax(260px,1fr) repeat(3,minmax(130px,180px));gap:10px;align-items:end}
+label{display:block;font-size:11px;font-weight:800;color:var(--muted);margin-bottom:6px}input,select{width:100%;padding:11px 12px;border:1px solid #d7e0ec;border-radius:10px;background:#fff;color:var(--ink);font:inherit;outline:none}input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px #2864dc18}
+.search{position:relative}.search input{padding-left:38px;font-size:15px}.search span{position:absolute;left:13px;top:8px;font-size:19px;color:#8491a6}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}button,.filebtn{border:0;border-radius:9px;background:var(--blue);color:white;padding:10px 14px;font-weight:750;font-size:12px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}button.secondary,.filebtn.secondary{background:#eaf0fb;color:#21477e}button.danger{background:#fff0f0;color:#b63f3f;border:1px solid #ffd6d6}button:hover,.filebtn:hover{filter:brightness(.96)}button:disabled{opacity:.6;cursor:not-allowed}input[type=file]{display:none}.hint{font-size:11px;color:var(--muted);margin-top:8px}.status{font-size:12px;color:var(--muted);margin-top:9px;min-height:18px}.status.ok{color:var(--green)}.status.err{color:var(--red)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}.stat{padding:14px 16px}.stat small{color:var(--muted);font-weight:750}.stat strong{display:block;font-size:25px;margin-top:3px}.blue{color:var(--blue)}.green{color:var(--green)}
+.panel{padding:17px}.paneltop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}.panel h2{font-size:17px;margin:0}.muted{color:var(--muted);font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}.item{border:1px solid var(--line);border-radius:13px;overflow:hidden;background:white;cursor:pointer;transition:.18s}.item:hover{transform:translateY(-3px);box-shadow:0 12px 25px #1b315018;border-color:#b8c9e3}
+.thumb{height:158px;background:#f1f4f8;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}.thumb img{width:100%;height:100%;object-fit:contain;background:white}.placeholder{font-size:43px;color:#aab6c6}.photoBadge{position:absolute;right:8px;bottom:8px;background:#17243bdc;color:white;border-radius:20px;padding:3px 8px;font-size:10px}
+.ibody{padding:11px}.code{font-weight:850;color:#214f96;font-size:13px;overflow-wrap:anywhere}.desc{font-weight:650;margin:4px 0 9px;min-height:36px}.stockline{display:flex;justify-content:space-between;gap:7px;font-size:11px;color:var(--muted);padding-top:7px;border-top:1px solid #eef1f6}.stockline b{color:var(--green);font-size:13px}.stockline2{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;margin-top:5px}
+.empty{grid-column:1/-1;text-align:center;padding:48px 12px;color:var(--muted)}.empty b{display:block;color:#34445d;font-size:16px;margin-bottom:4px}
+.modal{display:none;position:fixed;inset:0;background:#0b1729b9;z-index:9;padding:18px;overflow:auto;align-items:center;justify-content:center}.modal.show{display:flex}.dialog{background:#fff;border-radius:17px;width:min(1120px,100%);max-height:95vh;overflow:auto;box-shadow:0 25px 80px #0005}.dhead{position:sticky;top:0;background:white;border-bottom:1px solid var(--line);padding:15px 19px;display:flex;justify-content:space-between;align-items:center;z-index:2}.dhead h2{margin:0;font-size:17px}.close{background:#edf1f7;color:#24344d;padding:7px 11px}
+.detail{padding:18px;display:grid;grid-template-columns:300px 1fr;gap:18px}.hero{height:260px;border-radius:13px;background:#f1f4f8;display:flex;align-items:center;justify-content:center;overflow:hidden}.hero img{max-width:100%;max-height:100%;object-fit:contain}.thumbs{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}.thumbs img{width:58px;height:58px;object-fit:contain;border:1px solid var(--line);border-radius:8px;cursor:pointer}.infoTitle{font-size:19px;font-weight:800;margin:0 0 3px}.detailCode{color:#2457a0;font-weight:800}.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:13px 0}.sum{background:#f4f7fb;border-radius:10px;padding:10px}.sum small{display:block;color:var(--muted);font-size:10px;font-weight:800}.sum b{font-size:18px}.fields{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.field{background:#f7f9fc;padding:9px;border-radius:8px;min-width:0}.field small{display:block;color:var(--muted);font-size:10px}.field b{display:block;overflow-wrap:anywhere;font-size:12px}
+.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:10px;margin-top:12px}table{width:100%;border-collapse:collapse;min-width:780px;font-size:12px}th{background:#edf2f9;color:#33435c;text-align:left;position:sticky;top:0}th,td{padding:9px 10px;border-bottom:1px solid #e9edf3;white-space:nowrap}td.num,th.num{text-align:right}tbody tr:hover{background:#f8faff}.uploadbox{border:1px dashed #b8c8de;border-radius:10px;padding:12px;margin-top:12px;background:#f8faff}
+@media(max-width:850px){.toolbargrid{grid-template-columns:1fr 1fr}.toolbargrid>div:first-child{grid-column:1/-1}.detail{grid-template-columns:1fr}.hero{height:230px}.fields{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.login-gate{padding:16px}.login-card{padding:22px;width:100%}.stats{grid-template-columns:repeat(2,1fr)}.toolbargrid{grid-template-columns:1fr}.toolbargrid>div:first-child{grid-column:auto}.brand{font-size:18px}.summary{grid-template-columns:1fr 1fr 1fr}}
+</style>
+</head>
+<body>
+
+<section class="login-gate" id="loginScreen">
+ <form class="login-card" id="loginForm">
+  <h1 class="login-brand">📦 Warehouse Login</h1>
+  <p class="login-sub">Masuk dengan akun Supabase untuk membuka menu stok & foto item.</p>
+  <div class="login-field">
+   <label for="loginEmail">EMAIL USER</label>
+   <input id="loginEmail" type="email" placeholder="email@warehouse.com" autocomplete="username" required>
+  </div>
+  <div class="login-field">
+   <label for="loginPassword">PASSWORD</label>
+   <input id="loginPassword" type="password" placeholder="Password akun Supabase" autocomplete="current-password" required>
+  </div>
+  <button class="login-btn" id="loginBtn" type="submit">Login</button>
+  <div id="loginStatus" class="status">Memeriksa sesi login...</div>
+ </form>
+</section>
+
+<div id="appShell" class="hidden">
+<header>
+ <div class="head">
+  <div>
+   <div class="brand">📦 WAREHOUSE STOCK & ITEM IMAGE</div>
+   <div class="sub">Onhand Query • Grouping Item • Stock by Locator • Cloud Database</div>
+  </div>
+  <div class="head-right">
+   <span class="tag" id="authState">Belum login</span>
+   <span class="tag" id="connectionBadge">● BELUM TERHUBUNG</span>
+   <button class="secondary" id="cloudRefreshBtn" type="button">Refresh Cloud</button>
+   <button class="danger" id="logoutBtn" type="button">Logout</button>
+  </div>
+ </div>
+</header>
+<main>
+<section class="panel toolbar">
+ <div class="toolbargrid">
+  <div><label>LIVE SEARCH — ITEM / DESCRIPTION / LOCATOR / BOX / SPU</label><div class="search"><span>⌕</span><input id="search" type="search" placeholder="Ketik Item Code, nama barang, locator..."></div></div>
+  <div><label>WAREHOUSE</label><select id="fWarehouse"><option value="">Semua Warehouse</option></select></div>
+  <div><label>STORAGE CODE</label><select id="fStorage"><option value="">Semua Storage</option></select></div>
+  <div><label>QUALITY TYPE</label><select id="fQuality"><option value="">Semua Quality</option></select></div>
+ </div>
+ <div class="actions">
+  <label class="filebtn" for="excelFile">📊 Upload Onhand Query Excel</label><input id="excelFile" type="file" accept=".xlsx,.xls,.csv">
+  <label class="filebtn secondary" for="imagesFile">🖼 Upload Foto Barang</label><input id="imagesFile" type="file" accept="image/*" multiple>
+  <button class="secondary" id="backupBtn" type="button">⬇ Backup Database</button>
+  <button class="danger" id="clearBtn" type="button">Hapus Database</button>
+ </div>
+ <div class="hint">Excel dibaca sesuai kolom asli Onhand Query Anda. Item berulang digabung untuk ringkasan, tetapi seluruh baris stok dan Locator tetap tersimpan di detail. Nama foto diawali kode Item, contoh 04070047.jpg atau 04070047_1.jpg.</div>
+ <div id="status" class="status">Siap.</div>
+</section>
+<section class="stats">
+ <div class="stat"><small>UNIQUE ITEM</small><strong id="sItems">0</strong></div>
+ <div class="stat"><small>TOTAL INVENTORY QTY</small><strong id="sInv" class="blue">0</strong></div>
+ <div class="stat"><small>TOTAL AVAILABLE QTY</small><strong id="sAvi" class="green">0</strong></div>
+ <div class="stat"><small>BARIS STOCK / RECORD</small><strong id="sRows">0</strong></div>
+</section>
+<section class="panel">
+ <div class="paneltop"><div><h2>Katalog Item & Ringkasan Stok</h2><div class="muted">Klik item untuk melihat stok per Locator, Box, Site, dan informasi inbound.</div></div><div class="muted" id="countLabel">0 item</div></div>
+ <div class="grid" id="catalog"><div class="empty"><b>Belum ada data stok</b>Upload Excel Onhand Query untuk membangun katalog.</div></div>
+</section>
+</main>
+</div>
+
+<div class="modal" id="modal"><div class="dialog">
+ <div class="dhead"><h2>Detail Item & Stock by Locator</h2><button class="close" id="close" type="button">✕</button></div>
+ <div class="detail">
+  <div><div class="hero" id="hero"><div class="placeholder">📦</div></div><div class="thumbs" id="thumbs"></div>
+   <div class="uploadbox"><b>Tambah Foto Item</b><div class="muted">Foto diunggah ke Supabase Storage.</div><label class="filebtn secondary" for="detailImages" style="margin-top:8px">＋ Pilih Foto</label><input id="detailImages" type="file" accept="image/*" multiple></div>
+  </div>
+  <div><div class="detailCode" id="dCode"></div><h2 class="infoTitle" id="dDesc"></h2><div class="summary" id="dSummary"></div><div class="fields" id="dFields"></div>
+   <h3 style="font-size:14px;margin:15px 0 5px">Rincian Stock per Record / Locator</h3><div class="muted">Setiap baris Onhand Query ditampilkan; tidak dihapus meskipun Item Code sama.</div>
+   <div class="tablewrap"><table><thead><tr><th>Locator</th><th>Storage</th><th>Site</th><th>Box Name</th><th class="num">Inv Qty</th><th class="num">Reserved</th><th class="num">Frozen</th><th class="num">Available</th><th>Quality</th></tr></thead><tbody id="stockRows"></tbody></table></div>
+   <div class="muted" style="margin-top:8px" id="recordCount"></div>
+  </div>
+ </div>
+</div></div>
+
+<script>
+const DB='WarehouseStockImageDB',STORE='catalog';let db,items=[],activeCode=null;
+const $=id=>document.getElementById(id);
+const clean=v=>v===null||v===undefined?'':String(v).trim();
+const num=v=>{if(typeof v==='number')return Number.isFinite(v)?v:0;let n=Number(String(v??'').replace(/,/g,''));return Number.isFinite(n)?n:0};
+const fmt=v=>num(v).toLocaleString('id-ID',{maximumFractionDigits:3});
+function norm(v){return clean(v).toLowerCase().replace(/[\s_\-./]+/g,'')}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function setStatus(s,t=''){$('status').textContent=s;$('status').className='status '+t}
+function openDB(){return new Promise((ok,no)=>{let r=indexedDB.open(DB,1);r.onupgradeneeded=()=>r.result.createObjectStore(STORE,{keyPath:'code'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
+function store(mode='readonly'){return db.transaction(STORE,mode).objectStore(STORE)}
+function getAll(){return new Promise((ok,no)=>{let r=store().getAll();r.onsuccess=()=>ok(r.result||[]);r.onerror=()=>no(r.error)})}
+function clearAll(){return new Promise((ok,no)=>{let r=store('readwrite').clear();r.onsuccess=ok;r.onerror=()=>no(r.error)})}
+function first(row,names){let ks=Object.keys(row);for(let n of names){let k=ks.find(x=>norm(x)===norm(n));if(k!==undefined)return row[k]}return ''}
+function makeRecord(r){return {
+ warehouse:clean(first(r,['Warehouse'])),projectCode:clean(first(r,['Project Code'])),projectName:clean(first(r,['Project Name'])),
+ item:clean(first(r,['Item'])),desc:clean(first(r,['Item Description'])),inv:num(first(r,['Inv Qty.'])),reserved:num(first(r,['Reserved Qty.'])),frozen:num(first(r,['Frozen/Locked Qty.'])),avi:num(first(r,['Avi Qty.'])),unit:clean(first(r,['Unit'])),
+ locator:clean(first(r,['Locator'])),storage:clean(first(r,['Storage code'])),quality:clean(first(r,['Quality Type'])),site:clean(first(r,['Site'])),siteType:clean(first(r,['Site Type'])),boxName:clean(first(r,['Box Name'])),boxNo:clean(first(r,['Box No.'])),spu:clean(first(r,['Spu'])),
+ inbound:clean(first(r,['Inbound Date'])),originalCL:clean(first(r,['Original CL'])),inboundBill:clean(first(r,['Inbound Bill Number'])),age:num(first(r,['Goods Age(DAY)'])),weight:num(first(r,['Weight(KG)'])),volume:num(first(r,['Volume(CBM)'])),onhandId:clean(first(r,['OnhandId'])),invType:clean(first(r,['Inv Type']))
+}}
+function aggregate(rows){let map=new Map();for(const r of rows){if(!r.item)continue;let x=map.get(r.item);if(!x){x={code:r.item,description:r.desc,unit:r.unit,images:[],rows:[]};map.set(r.item,x)}if(!x.description&&r.desc)x.description=r.desc;if(!x.unit&&r.unit)x.unit=r.unit;x.rows.push(r)}return [...map.values()].map(x=>({...x,inv:x.rows.reduce((a,r)=>a+r.inv,0),reserved:x.rows.reduce((a,r)=>a+r.reserved,0),frozen:x.rows.reduce((a,r)=>a+r.frozen,0),avi:x.rows.reduce((a,r)=>a+r.avi,0),locators:new Set(x.rows.map(r=>r.locator).filter(Boolean)).size}))}
+function uniqueVals(field){return [...new Set(items.flatMap(x=>x.rows.map(r=>r[field]).filter(Boolean)))].sort()}
+function fillSelect(id,values,label){let old=$(id).value;$(id).innerHTML=`<option value="">${label}</option>`+values.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('');$(id).value=values.includes(old)?old:''}
+function refreshFilters(){fillSelect('fWarehouse',uniqueVals('warehouse'),'Semua Warehouse');fillSelect('fStorage',uniqueVals('storage'),'Semua Storage');fillSelect('fQuality',uniqueVals('quality'),'Semua Quality')}
+function render(){let q=norm($('search').value),wh=$('fWarehouse').value,st=$('fStorage').value,qu=$('fQuality').value;
+let allRows=items.flatMap(x=>x.rows),filtered=items.filter(x=>{let rows=x.rows.filter(r=>(!wh||r.warehouse===wh)&&(!st||r.storage===st)&&(!qu||r.quality===qu));let text=[x.code,x.description,x.unit,...rows.flatMap(r=>[r.locator,r.storage,r.site,r.boxName,r.spu,r.projectName])].some(v=>norm(v).includes(q));x._visibleRows=rows;return text&&rows.length>0});
+$('sItems').textContent=items.length.toLocaleString('id-ID');$('sInv').textContent=fmt(allRows.reduce((a,r)=>a+r.inv,0));$('sAvi').textContent=fmt(allRows.reduce((a,r)=>a+r.avi,0));$('sRows').textContent=allRows.length.toLocaleString('id-ID');$('countLabel').textContent=filtered.length.toLocaleString('id-ID')+' item ditemukan';
+if(!filtered.length){$('catalog').innerHTML=`<div class="empty"><b>${items.length?'Item tidak ditemukan':'Belum ada data stok'}</b>${items.length?'Ubah kata kunci atau filter.':'Upload Excel Onhand Query untuk membangun katalog.'}</div>`;return}
+$('catalog').innerHTML=filtered.map(x=>{let img=x.images?.[0];let src=img?(img.url||(img.blob?URL.createObjectURL(img.blob):'')):'';let avail=x._visibleRows.reduce((a,r)=>a+r.avi,0),inv=x._visibleRows.reduce((a,r)=>a+r.inv,0);let loc=new Set(x._visibleRows.map(r=>r.locator).filter(Boolean)).size;return `<article class="item" data-code="${encodeURIComponent(x.code)}"><div class="thumb">${src?`<img src="${src}">`:'<div class="placeholder">📦</div>'}${x.images?.length?`<span class="photoBadge">${x.images.length} foto</span>`:''}</div><div class="ibody"><div class="code">${esc(x.code)}</div><div class="desc">${esc(x.description||'Tanpa deskripsi')}</div><div class="stockline"><span>Available Qty</span><b>${fmt(avail)} ${esc(x.unit)}</b></div><div class="stockline2"><span>Inventory: ${fmt(inv)}</span><span>${loc} Locator</span></div></div></article>`}).join('');
+document.querySelectorAll('.item').forEach(el=>el.onclick=()=>showDetail(decodeURIComponent(el.dataset.code)));
+}
+$('search').oninput=render;['fWarehouse','fStorage','fQuality'].forEach(id=>$(id).onchange=render);
+function parseCSV(t){let lines=t.replace(/^\uFEFF/,'').split(/\r?\n/).filter(x=>x.trim());if(!lines.length)return[];function split(s){let a=[],v='',q=false;for(let i=0;i<s.length;i++){let c=s[i];if(c==='"'&&s[i+1]==='"'&&q){v+='"';i++}else if(c==='"')q=!q;else if(c===','&&!q){a.push(v);v=''}else v+=c}a.push(v);return a}let h=split(lines.shift());return lines.map(l=>{let a=split(l);return Object.fromEntries(h.map((k,i)=>[k,a[i]||'']))})}
+function blobURL(blob){return URL.createObjectURL(blob)}
+async function showDetail(code){activeCode=code;let x=items.find(a=>a.code===code);if(!x&&db){x=(await getAll()).find(a=>a.code===code)}if(!x)return;$('dCode').textContent=x.code;$('dDesc').textContent=x.description||'Tanpa deskripsi';
+let img=x.images||[];$('hero').innerHTML=img.length?`<img src="${esc(img[0].url||(img[0].blob?blobURL(img[0].blob):''))}">`:'<div class="placeholder">📦<div style="font-size:12px">Belum ada foto</div></div>';$('thumbs').innerHTML=img.map((im,i)=>`<img src="${esc(im.url||(im.blob?blobURL(im.blob):''))}" title="${esc(im.name)}">`).join('');$('thumbs').querySelectorAll('img').forEach((el,i)=>el.onclick=()=>{$('hero').innerHTML=`<img src="${esc(img[i].url||(img[i].blob?blobURL(img[i].blob):''))}">`});
+let sum=(f)=>x.rows.reduce((a,r)=>a+r[f],0);$('dSummary').innerHTML=`<div class="sum"><small>INVENTORY QTY</small><b>${fmt(sum('inv'))}</b></div><div class="sum"><small>AVAILABLE QTY</small><b style="color:var(--green)">${fmt(sum('avi'))}</b></div><div class="sum"><small>STOCK RECORD</small><b>${x.rows.length}</b></div>`;
+let vals=[['Unit',x.unit],['Total Reserved',fmt(sum('reserved'))],['Total Frozen / Locked',fmt(sum('frozen'))],['Warehouse',[...new Set(x.rows.map(r=>r.warehouse).filter(Boolean))].join(', ')],['Storage Code',[...new Set(x.rows.map(r=>r.storage).filter(Boolean))].join(', ')],['Locator Unik',new Set(x.rows.map(r=>r.locator).filter(Boolean)).size]];
+$('dFields').innerHTML=vals.map(([k,v])=>`<div class="field"><small>${k}</small><b>${esc(v||'-')}</b></div>`).join('');
+$('stockRows').innerHTML=x.rows.map(r=>`<tr><td>${esc(r.locator||'-')}</td><td>${esc(r.storage||'-')}</td><td>${esc(r.site||'-')}</td><td>${esc(r.boxName||'-')}</td><td class="num">${fmt(r.inv)}</td><td class="num">${fmt(r.reserved)}</td><td class="num">${fmt(r.frozen)}</td><td class="num">${fmt(r.avi)}</td><td>${esc(r.quality||'-')}</td></tr>`).join('');$('recordCount').textContent=`Menampilkan ${x.rows.length.toLocaleString('id-ID')} baris detail untuk Item ${x.code}.`;
+$('modal').classList.add('show')}
+$('close').onclick=()=>$('modal').classList.remove('show');$('modal').onclick=e=>{if(e.target===$('modal'))$('modal').classList.remove('show')};
+$('clearBtn').onclick=async()=>{if(!confirm('Hapus data stok lokal di browser ini?'))return;if(db)await clearAll();items=[];refreshFilters();render();setStatus('Cache lokal dikosongkan.','ok')};
+$('backupBtn').onclick=async()=>{const blob=new Blob([JSON.stringify({format:'WarehouseStockImageBackup',version:1,items})],{type:'application/json'});const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download='warehouse-stock-image-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1500)};
+openDB().then(d=>{db=d}).catch(()=>{});
+</script>
+
+<script>
+const CLOUD_URL='https://woyshnzbffqomlvcnnym.supabase.co';
+const CLOUD_KEY='sb_publishable_w-1AzeWszF60vFz6RgddFw_nTMrVZ_M';
+
+let cloudClient=null, cloudUser=null, cloudRole='viewer', isBooting=false;
+
+function loginMsg(t,kind=''){const el=$('loginStatus');el.textContent=t;el.className='status '+kind;}
+function showGate(){$('modal').classList.remove('show');$('appShell').classList.add('hidden');$('loginScreen').classList.remove('hidden');}
+function showApp(){$('loginScreen').classList.add('hidden');$('appShell').classList.remove('hidden');}
+
+function ensureClient(){
+  if(!CLOUD_URL||!CLOUD_KEY)throw new Error('Konfigurasi Supabase belum lengkap.');
+  if(!window.supabase?.createClient)throw new Error('Library Supabase gagal dimuat. Cek koneksi internet.');
+  if(!cloudClient){
+    cloudClient=window.supabase.createClient(CLOUD_URL,CLOUD_KEY,{
+      auth:{persistSession:true,autoRefreshToken:true}
+    });
+  }
+  return cloudClient;
+}
+function requireLogin(){if(!cloudClient||!cloudUser)throw new Error('Sesi login tidak aktif.');}
+
+async function loadCloud(){
+  requireLogin();
+  const [ir,pr]=await Promise.all([
+    cloudClient.from('warehouse_items').select('code,description,unit'),
+    cloudClient.from('warehouse_profiles').select('role').eq('user_id',cloudUser.id).maybeSingle()
+  ]);
+  if(ir.error)throw ir.error;
+  if(pr.error)throw pr.error;
+
+  let stockRows=[],from=0;
+  while(true){
+    const {data,error}=await cloudClient.from('stock_records').select('*').order('created_at',{ascending:true}).range(from,from+999);
+    if(error)throw error;
+    stockRows.push(...(data||[]));
+    if(!data||data.length<1000)break;
+    from+=1000;
+  }
+
+  cloudRole=pr.data?.role||'viewer';
+  const byCode=new Map((ir.data||[]).map(i=>[i.code,{code:i.code,description:i.description||'',unit:i.unit||'',images:[],rows:[]}]));
+  for(const r of stockRows){
+    let x=byCode.get(r.item_code);
+    if(!x){x={code:r.item_code,description:'',unit:'',images:[],rows:[]};byCode.set(r.item_code,x)}
+    let d=r.row_data||{};
+    x.rows.push({...d,warehouse:r.warehouse||'',projectCode:r.project_code||'',projectName:r.project_name||'',item:r.item_code,desc:x.description,inv:Number(r.inv_qty||0),reserved:Number(r.reserved||0),frozen:Number(r.frozen||0),avi:Number(r.available||0),locator:r.locator||'',storage:r.storage_code||'',quality:r.quality_type||'',site:r.site||'',siteType:r.site_type||'',boxName:r.box_name||'',boxNo:r.box_no||'',spu:r.spu||'',inbound:r.inbound_date||'',originalCL:r.original_cl||'',inboundBill:r.inbound_bill_number||'',age:Number(r.goods_age||0),weight:Number(r.weight||0),volume:Number(r.volume||0),onhandId:r.onhand_id||'',invType:r.inv_type||''});
+  }
+
+  const {data:photos,error:pe}=await cloudClient.from('item_images').select('item_code,image_path');
+  if(!pe){
+    for(const ph of photos||[]){
+      let x=byCode.get(ph.item_code);
+      if(x){
+        const {data}=cloudClient.storage.from('item-images').getPublicUrl(ph.image_path);
+        x.images.push({name:ph.image_path.split('/').pop(),url:data.publicUrl});
+      }
+    }
+  }
+
+  items=[...byCode.values()].map(x=>({...x,inv:x.rows.reduce((a,r)=>a+r.inv,0),reserved:x.rows.reduce((a,r)=>a+r.reserved,0),frozen:x.rows.reduce((a,r)=>a+r.frozen,0),avi:x.rows.reduce((a,r)=>a+r.avi,0)}));
+  refreshFilters();
+  render();
+  $('authState').textContent=`${cloudUser.email} • ${cloudRole}`;
+  $('connectionBadge').textContent='● CLOUD CONNECTED';
+  setStatus(`Cloud aktif: ${items.length.toLocaleString('id-ID')} item dimuat.`,'ok');
+}
+
+async function importCloudRows(mapped){
+  requireLogin();
+  if(!['admin','warehouse_user'].includes(cloudRole))throw new Error('Role kamu tidak diizinkan mengimpor data.');
+  const grouped=aggregate(mapped);
+  const itemPayload=grouped.map(x=>({code:x.code,description:x.description||null,unit:x.unit||null}));
+  for(let i=0;i<itemPayload.length;i+=500){
+    const {error}=await cloudClient.from('warehouse_items').upsert(itemPayload.slice(i,i+500),{onConflict:'code'});
+    if(error)throw error;
+  }
+  const {error:delErr}=await cloudClient.from('stock_records').delete().neq('id','00000000-0000-0000-0000-000000000000');
+  if(delErr)throw delErr;
+  const payload=mapped.map(r=>({item_code:r.item,warehouse:r.warehouse||null,storage_code:r.storage||null,quality_type:r.quality||null,locator:r.locator||null,site:r.site||null,box_name:r.boxName||null,inv_qty:r.inv,reserved:r.reserved,frozen:r.frozen,available:r.avi,project_code:r.projectCode||null,project_name:r.projectName||null,site_type:r.siteType||null,box_no:r.boxNo||null,spu:r.spu||null,inbound_date:r.inbound||null,original_cl:r.originalCL||null,inbound_bill_number:r.inboundBill||null,goods_age:r.age,weight:r.weight,volume:r.volume,onhand_id:r.onhandId||null,inv_type:r.invType||null,row_data:r}));
+  for(let i=0;i<payload.length;i+=500){
+    const {error}=await cloudClient.from('stock_records').insert(payload.slice(i,i+500));
+    if(error)throw error;
+  }
+  await loadCloud();
+  return grouped.length;
+}
+
+async function uploadCloudPhotos(files,codeOverride=null){
+  requireLogin();
+  if(!['admin','warehouse_user'].includes(cloudRole))throw new Error('Role kamu tidak diizinkan upload foto.');
+  let added=0,miss=[];
+  for(const f of files){
+    if(!f.type.startsWith('image/'))continue;
+    let code=codeOverride;
+    if(!code){
+      const stem=f.name.replace(/\.[^.]+$/,'').toLowerCase();
+      code=items.filter(x=>stem===x.code.toLowerCase()||stem.startsWith(x.code.toLowerCase()+'_')||stem.startsWith(x.code.toLowerCase()+'-')).sort((a,b)=>b.code.length-a.code.length)[0]?.code;
+    }
+    if(!code||!items.some(x=>x.code===code)){miss.push(f.name);continue;}
+    const safe=f.name.replace(/[^a-zA-Z0-9._-]/g,'_');
+    const path=`${code}/${Date.now()}_${safe}`;
+    const {error}=await cloudClient.storage.from('item-images').upload(path,f,{upsert:false,contentType:f.type});
+    if(error)throw error;
+    const {error:ie}=await cloudClient.from('item_images').insert({item_code:code,image_path:path});
+    if(ie)throw ie;
+    added++;
+  }
+  await loadCloud();
+  return {added,miss};
+}
+
+$('loginForm').onsubmit=async e=>{
+  e.preventDefault();
+  const btn=$('loginBtn');
+  btn.disabled=true;
+  loginMsg('Sedang login...');
+  try{
+    const client=ensureClient();
+    const email=$('loginEmail').value.trim();
+    const password=$('loginPassword').value;
+    const {data,error}=await client.auth.signInWithPassword({email,password});
+    if(error)throw error;
+    cloudUser=data.user;
+    showApp();
+    await loadCloud();
+    $('loginPassword').value='';
+    loginMsg('');
+  }catch(err){
+    showGate();
+    loginMsg('Login gagal: '+(err.message||err),'err');
+  }finally{
+    btn.disabled=false;
+  }
+};
+
+$('logoutBtn').onclick=async()=>{
+  if(cloudClient)await cloudClient.auth.signOut();
+  cloudUser=null;cloudRole='viewer';items=[];
+  refreshFilters();render();
+  showGate();
+  loginMsg('Anda telah logout.','ok');
+};
+
+$('cloudRefreshBtn').onclick=async()=>{
+  try{await loadCloud();}
+  catch(e){setStatus('Gagal refresh: '+e.message,'err');}
+};
+
+$('excelFile').onchange=async e=>{
+  const file=e.target.files[0];if(!file)return;
+  try{
+    requireLogin();
+    if(!window.XLSX&&!file.name.toLowerCase().endsWith('.csv'))throw new Error('Excel library belum termuat.');
+    let rows;
+    if(file.name.toLowerCase().endsWith('.csv'))rows=parseCSV(await file.text());
+    else{const wb=XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:true});rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''});}
+    const mapped=rows.map(makeRecord).filter(r=>r.item);
+    if(!mapped.length)throw new Error('Kolom Item tidak ditemukan pada file.');
+    setStatus('Mengunggah '+mapped.length.toLocaleString('id-ID')+' baris ke Supabase...');
+    const count=await importCloudRows(mapped);
+    setStatus(`Import cloud berhasil: ${mapped.length.toLocaleString('id-ID')} record dan ${count.toLocaleString('id-ID')} item unik.`,'ok');
+  }catch(err){setStatus('Gagal import cloud: '+err.message,'err');}
+  e.target.value='';
+};
+
+$('imagesFile').onchange=async e=>{
+  try{const f=[...e.target.files];if(!f.length)return;const r=await uploadCloudPhotos(f);setStatus(`${r.added} foto tersimpan.${r.miss.length?' Tidak cocok: '+r.miss.slice(0,5).join(', '):''}`,r.added?'ok':'err');}
+  catch(err){setStatus('Gagal upload foto: '+err.message,'err');}
+  e.target.value='';
+};
+
+$('detailImages').onchange=async e=>{
+  try{if(!activeCode||!e.target.files.length)return;const r=await uploadCloudPhotos([...e.target.files],activeCode);setStatus(`${r.added} foto ditambahkan ke ${activeCode}.`,'ok');await showDetail(activeCode);}
+  catch(err){setStatus('Gagal upload foto: '+err.message,'err');}
+  e.target.value='';
+};
+
+(async()=>{
+  if(isBooting)return;isBooting=true;
+  try{
+    const client=ensureClient();
+    const {data:{session}}=await client.auth.getSession();
+    if(session?.user){
+      cloudUser=session.user;
+      showApp();
+      await loadCloud();
+    }else{
+      showGate();
+      loginMsg('Silakan masukkan email dan password.');
+    }
+  }catch(e){
+    showGate();
+    loginMsg(e.message||'Konfigurasi belum siap.','err');
+  }finally{
+    isBooting=false;
+  }
+})();
+</script>
+
+<!-- Service worker disabled: Cloudflare Worker serves the current HTML directly. -->
+</body></html>
